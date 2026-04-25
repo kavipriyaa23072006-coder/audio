@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+
+<!-- MOBILE FIT CONFIG -->
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+
+<title>SignalCast</title>
+
+<!-- Hindi Font -->
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600&display=swap" rel="stylesheet">
+
+<style>
+
+/* RESET */
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+/* BODY */
+body{
+    font-family:'Segoe UI',sans-serif;
+    background:linear-gradient(135deg,#1a1a2e,#16213e,#0f3460);
+    color:#fff;
+    max-width:500px;
+    margin:auto;
+    padding:10px;
+}
+
+/* Hindi font */
+body.hindi{
+    font-family:'Noto Sans Devanagari','Segoe UI',sans-serif;
+}
+
+/* HEADER */
+.header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:15px;
+}
+
+.logo{
+    font-weight:bold;
+    font-size:1.2rem;
+}
+
+/* LANGUAGE */
+.lang-btn{
+    background:#e94560;
+    border:none;
+    color:#fff;
+    padding:6px 12px;
+    border-radius:20px;
+    font-size:0.8rem;
+}
+
+.lang-dropdown{
+    display:none;
+    position:absolute;
+    right:10px;
+    background:#1a1a2e;
+    border:1px solid #e94560;
+    border-radius:10px;
+}
+
+.lang-dropdown.active{
+    display:block;
+}
+
+.lang-option{
+    padding:10px;
+    font-size:0.9rem;
+}
+
+.lang-option:hover{
+    background:#e94560;
+}
+
+/* CATEGORY */
+.category{
+    background:rgba(255,255,255,0.05);
+    border-radius:12px;
+    margin-bottom:12px;
+    overflow:hidden;
+}
+
+.category-header{
+    background:#e94560;
+    padding:12px;
+    font-size:1rem;
+    cursor:pointer;
+}
+
+.category-content{
+    display:none;
+}
+
+.category.expanded .category-content{
+    display:block;
+}
+
+/* PODCAST ITEM */
+.podcast-item{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:12px;
+    border-bottom:1px solid rgba(255,255,255,0.1);
+}
+
+.podcast-item:last-child{
+    border-bottom:none;
+}
+
+button{
+    background:#e94560;
+    border:none;
+    color:#fff;
+    border-radius:50%;
+    width:35px;
+    height:35px;
+    font-size:1rem;
+}
+
+/* PLAYER */
+.player{
+    position:fixed;
+    bottom:0;
+    left:0;
+    right:0;
+    background:#1a1a2e;
+    padding:10px;
+    display:none;
+}
+
+.player.active{
+    display:block;
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- HEADER -->
+<div class="header">
+    <div class="logo">🎙 SignalCast</div>
+
+    <div>
+        <button class="lang-btn" onclick="toggleLang()">🌐 <span id="currentLang">English</span></button>
+        <div class="lang-dropdown" id="dropdown">
+            <div class="lang-option" onclick="setLang('en','English')">English</div>
+            <div class="lang-option" onclick="setLang('ta','தமிழ்')">தமிழ்</div>
+            <div class="lang-option" onclick="setLang('ml','മലയാളം')">Malayalam</div>
+            <div class="lang-option" onclick="setLang('hi','हिन्दी')">हिन्दी</div>
+        </div>
+    </div>
+</div>
+
+<h3 id="pageTitle">Signal Encoding Techniques</h3>
+
+<!-- UNIPOLAR -->
+<div class="category expanded">
+    <div class="category-header" onclick="toggle(this)">Unipolar</div>
+    <div class="category-content">
+        <div class="podcast-item" data-key="unipolar">
+            <span id="unipolarTitle">Unipolar NRZ Encoding</span>
+            <button onclick="play(this)">▶</button>
+        </div>
+    </div>
+</div>
+
+<!-- POLAR -->
+<div class="category">
+    <div class="category-header" onclick="toggle(this)">Polar</div>
+    <div class="category-content">
+        <div class="podcast-item" data-key="polar">
+            <span id="polarTitle">Polar Encoding</span>
+            <button onclick="play(this)">▶</button>
+        </div>
+    </div>
+</div>
+
+<!-- BIPOLAR -->
+<div class="category">
+    <div class="category-header" onclick="toggle(this)">Bipolar</div>
+    <div class="category-content">
+        <div class="podcast-item" data-key="ami">
+            <span id="amiTitle">AMI Encoding</span>
+            <button onclick="play(this)">▶</button>
+        </div>
+        <div class="podcast-item" data-key="pseudoternary">
+            <span id="pseudoTitle">Pseudoternary</span>
+            <button onclick="play(this)">▶</button>
+        </div>
+    </div>
+</div>
+
+<!-- AUDIO -->
+<audio id="audio"></audio>
+
+<script>
+
+/* LANGUAGE DATA */
+let currentLang="en";
+
+const t={
+en:{pageTitle:"Signal Encoding Techniques",unipolarTitle:"Unipolar NRZ Encoding",polarTitle:"Polar Encoding",amiTitle:"AMI Encoding",pseudoTitle:"Pseudoternary"},
+ta:{pageTitle:"சிக்னல் குறியாக்கம்",unipolarTitle:"யூனிபோலார் NRZ",polarTitle:"போலார்",amiTitle:"AMI",pseudoTitle:"ப்சூடோ"},
+ml:{pageTitle:"സിഗ്നൽ എൻകോഡിംഗ്",unipolarTitle:"യൂണിപോളാർ",polarTitle:"പോളാർ",amiTitle:"AMI",pseudoTitle:"സ്യൂഡോ"},
+hi:{pageTitle:"सिग्नल एन्कोडिंग तकनीकें",unipolarTitle:"यूनिपोलर NRZ एन्कोडिंग",polarTitle:"पोलर एन्कोडिंग",amiTitle:"AMI एन्कोडिंग",pseudoTitle:"स्यूडोटर्नरी"}
+};
+
+/* AUDIO PATHS */
+const paths={
+en:{unipolar:"audio/en/unipolar.mp3",polar:"audiof.mp3",ami:"audio/en/ami.mp3",pseudoternary:"audio/en/pseudoternary.mp3"},
+ta:{unipolar:"audio/ta/unipolar.mp3",polar:"audiof.mp3",ami:"audio/ta/ami.mp3",pseudoternary:"audio/ta/pseudoternary.mp3"},
+ml:{unipolar:"audio/ml/unipolar.mp3",polar:"polarmal.mp3.mp3",ami:"amimal.mp3.mp3",pseudoternary:"pseudomal.mp3.mp3"},
+hi:{unipolar:"audio/hi/unipolar.mp3",polar:"polarhindi.mp3.mp3",ami:"amihindi.mp3.mp3",pseudoternary:"pseudohindi.mp3.mp3"}
+};
+
+/* FUNCTIONS */
+function toggleLang(){
+    document.getElementById("dropdown").classList.toggle("active");
+}
+
+function setLang(lang,name){
+    currentLang=lang;
+    document.getElementById("currentLang").innerText=name;
+    document.getElementById("dropdown").classList.remove("active");
+
+    document.body.classList.remove("hindi");
+    if(lang==="hi") document.body.classList.add("hindi");
+
+    document.getElementById("pageTitle").innerText=t[lang].pageTitle;
+    document.getElementById("unipolarTitle").innerText=t[lang].unipolarTitle;
+    document.getElementById("polarTitle").innerText=t[lang].polarTitle;
+    document.getElementById("amiTitle").innerText=t[lang].amiTitle;
+    document.getElementById("pseudoTitle").innerText=t[lang].pseudoTitle;
+}
+
+function toggle(el){
+    el.parentElement.classList.toggle("expanded");
+}
+
+const audio=document.getElementById("audio");
+
+function play(btn){
+    const key=btn.parentElement.dataset.key;
+    audio.src=paths[currentLang][key];
+    audio.play().catch(()=>alert("Audio missing!"));
+}
+
+</script>
+
+</body>
+</html>
